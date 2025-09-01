@@ -10,6 +10,7 @@ server_name = os.getenv('SERVER_HOST')
 database_name = os.getenv('DB_NAME')
 server_port = os.getenv('SERVER_PORT')
 table_name = 'fruit_nutrition'
+staging_table_name = 'fruit_nutrition_staging'
 db_user = os.getenv('DB_USER')
 db_password = os.getenv('DB_PASSWORD')
 
@@ -37,6 +38,18 @@ CREATE TABLE {table_name} (
     carbohydrates DECIMAL(10, 2),
     protein DECIMAL(10, 2)
 );
+CREATE TABLE {staging_table_name} (
+    id INT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    family VARCHAR(255),
+    [order] VARCHAR(255),
+    genus VARCHAR(255),
+    calories DECIMAL(10, 2),
+    fat DECIMAL(10, 2),
+    sugar DECIMAL(10, 2),
+    carbohydrates DECIMAL(10, 2),
+    protein DECIMAL(10, 2)
+);
 """
 
 try:
@@ -48,13 +61,13 @@ try:
     cursor.execute(create_table_query)
     conn.commit()
 
-    print(f"Table '{table_name}' created successfully.")
+    print(f"Table '{table_name}' and '{staging_table_name}' created successfully.")
 
 except pyodbc.Error as ex:
     sqlstate = ex.args[0]
     # Check if the error is for a table already existing
     if sqlstate == '42S01':
-        print(f"Warning: Table '{table_name}' already exists. Skipping creation.")
+        print(f"Warning: Table '{table_name}' or '{staging_table_name}' already exists. Skipping creation.")
     else:
         print(f"Error creating table: {ex}")
 
